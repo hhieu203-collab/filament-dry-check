@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra sấy nhựa</title>
+<meta name="description" content="Ước tính cuộn nhựa in 3D (PLA, PETG, ABS, TPU, PC, Nylon) đã cần sấy chưa, theo độ ẩm, nhiệt độ và thời gian để ngoài.">
+<meta name="theme-color" content="#121619">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday workshop tool, calm and exact (inputs on top, verdict below)
+   IDEA the printed label on a filament spool box plus a hygrometer card
+   PICTURE live cross-section of the strand with the damp layer, and a big three-zone usability meter
+   COLOUR white ground, deep ink, material colour as accent, zones blue / sand / orange from the nomograph
+   TYPE Be Vietnam Pro 800 + Be Vietnam Pro
+   LAYOUT all widths: inputs panel first (two columns on laptop), verdict card below; phone adds a slim verdict bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1214);--ink:light-dark(#121619,#eef1f3);--mute:light-dark(#5b646b,#9aa4ab);--line:light-dark(#dfe3e6,#2a3136);--panel:light-dark(#f4f6f7,#171c1f);--ok:light-dark(#3d7fb8,#7db5e6);--okf:light-dark(#d6e6f3,#1c3346);--mid:light-dark(#a37a00,#e6c35c);--midf:light-dark(#f4e6b0,#3d3417);--bad:light-dark(#c2501e,#f08a5a);--badf:light-dark(#f2c2a8,#47261a);--acc:#2f9bd8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.lede{margin:0;color:var(--mute);max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:24px}
+.step{font-size:20px;font-weight:800;margin:0 0 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+fieldset{border:0;margin:0 0 22px;padding:0}
+fieldset:last-child{margin-bottom:0}
+legend,.lbl{font-weight:600;margin-bottom:10px;padding:0;display:flex;justify-content:space-between;gap:10px;width:100%}
+.lbl output{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;border-radius:10px;min-height:46px;padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left}
+.chip i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
+.chip:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg .chip{flex:1 1 90px;justify-content:center}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=number],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:8px 12px}
+input[type=number]{width:120px;font-variant-numeric:tabular-nums}
+select{flex:1 1 140px}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.result{border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--bg)}
+.verdict{padding:22px 22px 18px;background:var(--zf);transition:background .3s}
+.verdict small{display:block;font-weight:600;color:var(--zc)}
+.verdict b{display:block;font-size:clamp(30px,4.6vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:4px 0 6px}
+.verdict p{margin:0;max-width:52ch}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:18px;padding:20px 22px;align-items:center}
+.big{font-size:clamp(40px,6vw,60px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big span{font-size:16px;font-weight:600;color:var(--mute);letter-spacing:0;margin-left:6px}
+.meter{position:relative;margin:16px 0 6px;height:18px;border-radius:9px;display:flex;overflow:visible}
+.meter div{height:100%}
+.z1{background:var(--okf);flex:0 0 19.9%;border-radius:9px 0 0 9px}
+.z2{background:var(--midf);flex:0 0 15.05%}
+.z3{background:var(--badf);flex:1;border-radius:0 9px 9px 0}
+.pin{position:absolute;top:-6px;width:6px;height:30px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--bg);transition:left .35s cubic-bezier(.3,1.4,.5,1)}
+.ticks{position:relative;height:18px;font-size:13px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.xsec svg{width:150px;height:150px;display:block}
+.xsec p{margin:4px 0 0;font-size:13px;color:var(--mute);text-align:center}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.facts div{padding:14px 22px;border-bottom:1px solid var(--line)}
+.facts div:nth-child(odd){border-right:1px solid var(--line)}
+.facts dt{font-size:13px;color:var(--mute)}
+.facts dd{margin:2px 0 0;font-weight:800;font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dry{padding:16px 22px 20px;font-size:15px}
+.dry b{font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.btn{appearance:none;font:inherit;font-size:15px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+.btn:hover,.chip:hover{border-color:var(--mute)}
+.more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;border-top:1px solid var(--line)}
+.more h2{font-size:20px;margin:0 0 8px}
+.more p,.more li{font-size:15px;color:var(--mute)}
+.more ol{padding-left:20px;margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:13px}
+.bar{display:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.inst{appearance:none;font:inherit;font-size:15px;font-weight:600;border:0;border-radius:10px;min-height:44px;padding:8px 16px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.inst[hidden]{display:none}
+body.app header{app-region:drag;padding-top:44px}
+body.app header button{app-region:no-drag}
+@media(min-width:861px){#f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}}
+@media(max-width:860px){.more{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.mats{grid-template-columns:repeat(2,minmax(0,1fr))}.body{grid-template-columns:minmax(0,1fr) 110px;padding:16px}.xsec svg{width:110px;height:110px}.verdict,.dry{padding-inline:16px}.facts div{padding:12px 16px}.facts dd{font-size:17px}.panel{padding:16px}table{font-size:13px}th,td{padding:6px 4px}
+.bar{display:flex;position:sticky;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:var(--zf);border-top:1px solid var(--line);font-weight:800}}
+@media(prefers-reduced-motion:reduce){.pin,.verdict{transition:none}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<div class="top"><div>
+<h1>Cuộn nhựa đã cần sấy chưa?</h1>
+<p class="lede">Chọn loại nhựa và điều kiện phòng. Trang sẽ ước tính sợi nhựa đã hút ẩm tới đâu so với ngưỡng gây lỗi in.</p>
+</div></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="grid">
+<div><h2 class="step">1. Nhập thông số cuộn nhựa</h2>
+<form class="panel" id="f" autocomplete="off">
+<fieldset><legend>Loại nhựa</legend><div class="mats" id="mats"></div></fieldset>
+<fieldset><legend>Đường kính sợi</legend>
+<div class="seg" id="dia"><button type="button" class="chip" data-d="1.75">1.75 mm</button><button type="button" class="chip" data-d="2.85">2.85 mm</button></div></fieldset>
+<fieldset><label class="lbl" for="rh">Độ ẩm phòng <output id="rhO"></output></label>
+<input type="range" id="rh" min="10" max="95" step="1"><div class="scale"><span>10%</span><span>50%</span><span>95%</span></div></fieldset>
+<fieldset><label class="lbl" for="tc">Nhiệt độ phòng <output id="tcO"></output></label>
+<input type="range" id="tc" min="0" max="40" step="1"><div class="scale"><span>0 °C</span><span>20 °C</span><span>40 °C</span></div></fieldset>
+<fieldset><label class="lbl" for="tv">Thời gian để ngoài (sợi trần)</label>
+<div class="row"><input type="number" id="tv" min="0" step="any" inputmode="decimal">
+<select id="tu" aria-label="Đơn vị thời gian"><option value="0.0166667">phút</option><option value="1">giờ</option><option value="24">ngày</option><option value="168">tuần</option><option value="720">tháng</option></select></div>
+<p class="hint">Tính từ lúc lấy ra khỏi túi kín hoặc từ lần sấy gần nhất.</p>
+<div class="tools"><button type="button" class="btn" id="ex">Ví dụ trong nomograph</button><button type="button" class="btn" id="rs">Đặt lại</button></div>
+</fieldset>
+</form></div>
+
+<div><h2 class="step">2. Đánh giá: có cần sấy không?</h2>
+<section class="result" id="res" aria-live="polite">
+<div class="verdict"><small id="vTag"></small><b id="vHead"></b><p id="vText"></p></div>
+<div class="body">
+<div><div class="big" id="uNum"></div>
+<div class="meter" aria-hidden="true"><div class="z1"></div><div class="z2"></div><div class="z3"></div><i class="pin" id="pin"></i></div>
+<div class="ticks"><span style="left:0;transform:none">0.01</span><span style="left:19.9%">0.25</span><span style="left:50%">1</span><span style="left:75%">10</span><span style="left:100%;transform:translateX(-100%)">100</span></div></div>
+<div class="xsec"><svg id="xs" viewBox="0 0 150 150" role="img" aria-label="Mặt cắt sợi nhựa"></svg><p>Mặt cắt sợi, lớp đã thấm ẩm</p></div>
+</div>
+<dl class="facts" style="margin:0">
+<div><dt>Thời gian tới ngưỡng</dt><dd id="fLim"></dd></div>
+<div><dt id="fRemL">Còn lại</dt><dd id="fRem"></dd></div>
+<div><dt>Độ ẩm bão hoà ở mức này</dt><dd id="fEq"></dd></div>
+<div><dt>Ngưỡng in / an toàn dưới</dt><dd id="fSafe"></dd></div>
+</dl>
+<div class="dry" id="dry"></div>
+</section></div>
+</div>
+</div></main>
+
+<div class="bar" id="bar"><span id="bTxt"></span><span id="bNum"></span></div>
+
+<section class="band more"><div>
+<h2>Cách tính</h2>
+<ol>
+<li>Độ ẩm bão hoà của nhựa chỉ phụ thuộc độ ẩm phòng. Nếu phòng khô hơn mức “an toàn dưới”, sợi không bao giờ chạm ngưỡng.</li>
+<li>Hơi nước khuếch tán từ mặt ngoài vào tâm sợi (khuếch tán Fick theo bán kính). Sợi càng mảnh càng nhanh ẩm.</li>
+<li>Nóng hơn thì khuếch tán nhanh hơn (Arrhenius, Ea = 40 kJ/mol, gốc 22 °C).</li>
+<li>Mức sử dụng = thời gian để ngoài ÷ thời gian tới ngưỡng. Dưới 0.25 là tốt, 0.25–1 là sát ngưỡng, trên 1 nên sấy.</li>
+</ol>
+<p>Mô hình và thông số lấy theo “FDM 3D Print Filament Moisture Exposure Tolerance Nomograph” của Fred Thomas (2026). Cuộn quấn chặt hút ẩm chậm hơn sợi trần, và mỗi hãng nhựa mỗi khác, nên coi kết quả là ước lượng an toàn. Nhiệt độ sấy là mức tham khảo thông dụng, hãy ưu tiên khuyến nghị của nhà sản xuất.</p>
+</div><div>
+<h2>Thông số vật liệu</h2>
+<div class="scroll"><table><thead><tr><th>Nhựa</th><th>D, mm²/h</th><th>Hút ẩm @50%</th><th>Ngưỡng</th><th>An toàn dưới</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<script>
+{
+const MATS=[
+ {k:'abs',n:'ABS / ASA',c:'#e3a21a',D:.0042,U:.06,L:.10,S:73,dry:'70–80 °C trong 4–6 giờ'},
+ {k:'pla',n:'PLA',c:'#4fb0e6',D:.0071,U:.37,L:.50,S:68,dry:'45–55 °C trong 4–6 giờ (không quá 55 °C để tránh mềm sợi)'},
+ {k:'petg',n:'PETG',c:'#14a06a',D:.0034,U:.35,L:.30,S:43,dry:'60–65 °C trong 4–6 giờ'},
+ {k:'tpu',n:'TPU 95A',c:'#d679a8',D:.0038,U:.46,L:.30,S:38,dry:'45–55 °C trong 4–8 giờ'},
+ {k:'pc',n:'PC',c:'#1f6fb0',D:.0047,U:.28,L:.15,S:27,dry:'70–80 °C trong 6–8 giờ'},
+ {k:'pa',n:'Nylon PA6/66',c:'#d9661f',D:.0010,U:2.70,L:.50,S:18,dry:'70–80 °C trong 8–12 giờ, in thẳng từ hộp sấy nếu được'}
+];
+const DEF={m:'pla',d:1.75,rh:75,tc:30,tv:2,tu:'24'};
+const EX={m:'pa',d:1.75,rh:50,tc:22,tv:12,tu:'1'};
+const $=id=>document.getElementById(id);
+let st;
+try{st=Object.assign({},DEF,JSON.parse(localStorage.getItem('dryck')||'{}'))}catch(e){st={...DEF}}
+
+$('mats').innerHTML=MATS.map(m=>`<button type="button" class="chip" data-m="${m.k}"><i style="background:${m.c}"></i>${m.n}</button>`).join('');
+$('tb').innerHTML=MATS.map(m=>`<tr><td>${m.n}</td><td>${m.D.toFixed(4)}</td><td>${m.U.toFixed(2)}%</td><td>${m.L.toFixed(2)}%</td><td>${m.S}% RH</td></tr>`).join('');
+
+// Bessel J0 zeros (McMahon) for the cylinder series
+const Z=[];for(let n=1;n<=60;n++){const b=(n-.25)*Math.PI;Z.push(b+1/(8*b)-124/(3*(8*b)**3))}
+const SP=Math.sqrt(Math.PI);
+function frac(t){ // fraction of equilibrium uptake at tau = D t / a^2
+ if(t<.02)return 4/SP*Math.sqrt(t)-t-t**1.5/(3*SP);
+ let s=0;for(const z of Z)s+=4/(z*z)*Math.exp(-z*z*t);return 1-s}
+function tauFor(F){let lo=-9,hi=2;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(frac(10**m)<F)lo=m;else hi=m}return 10**((lo+hi)/2)}
+
+function fmt(h){
+ if(!isFinite(h))return 'không bao giờ';
+ if(h<1)return Math.max(1,Math.round(h*60))+' phút';
+ if(h<48)return (h<10?h.toFixed(1):Math.round(h))+' giờ';
+ const d=h/24;if(d<14)return (d<10?d.toFixed(1):Math.round(d))+' ngày';
+ if(d<60)return (d/7).toFixed(1)+' tuần';
+ if(d<730)return (d/30).toFixed(1)+' tháng';return (d/365).toFixed(1)+' năm'}
+const num=(x,p)=>x.toLocaleString('vi-VN',{maximumFractionDigits:p,minimumFractionDigits:p});
+
+function calc(){
+ const m=MATS.find(x=>x.k===st.m)||MATS[1];
+ const nExp=Math.log(m.L/m.U)/Math.log(m.S/50);
+ const eq=m.U*(st.rh/50)**nExp;
+ const T=st.tc+273.15,D=m.D*Math.exp(-40000/8.314*(1/T-1/295.15));
+ const a=st.d/2,F=m.L/eq;
+ const lim=F>=1?Infinity:tauFor(F)*a*a/D;
+ const exp=Math.max(0,+st.tv||0)*(+st.tu);
+ const u=isFinite(lim)?exp/lim:0;
+ const pen=Math.min(1,2*Math.sqrt(D*exp)/a); // depth of damp layer, share of radius
+ return {m,eq,lim,exp,u,pen,D}}
+
+function render(){
+ document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.m));
+ document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===st.d));
+ $('rh').value=st.rh;$('tc').value=st.tc;if(document.activeElement!==$('tv'))$('tv').value=st.tv;$('tu').value=st.tu;
+ $('rhO').textContent=st.rh+'% RH';$('tcO').textContent=st.tc+' °C';
+ const r=calc(),m=r.m,z=r.u<.25?'ok':r.u<1?'mid':'bad';
+ const root=$('res').style,bar=$('bar').style;
+ for(const s of [root,bar]){s.setProperty('--zf',`var(--${z}f)`);s.setProperty('--zc',`var(--${z})`)}
+ document.documentElement.style.setProperty('--acc',m.c);
+ const never=!isFinite(r.lim);
+ $('vTag').textContent=m.n+' · '+st.d+' mm · '+st.rh+'% RH · '+st.tc+' °C';
+ $('vHead').textContent=z==='ok'?'Chưa cần sấy':z==='mid'?'Sắp tới ngưỡng':'Nên sấy trước khi in';
+ $('vText').textContent=never?`Ở ${st.rh}% RH, ${m.n} không hút đủ ẩm để chạm ngưỡng, dù để bao lâu.`:
+  z==='ok'?'Sợi còn khô, in bình thường. Cất vào hộp kín khi không dùng.':
+  z==='mid'?'Vẫn in được, nhưng nên sấy sớm hoặc cất vào hộp có hạt hút ẩm.':
+  'Đã quá ngưỡng: dễ bị kéo tơ, bọt khí, bề mặt rỗ và lớp in yếu.';
+ $('uNum').innerHTML=(never?'0':r.u<.1?num(r.u,3):r.u<10?num(r.u,2):num(r.u,0))+'<span>mức sử dụng</span>';
+ const pos=never||r.u<=0?0:Math.min(100,Math.max(0,(Math.log10(r.u)+2)/4*100));
+ $('pin').style.left=pos+'%';
+ $('fLim').textContent=fmt(r.lim);
+ if(never){$('fRemL').textContent='Còn lại';$('fRem').textContent='không giới hạn'}
+ else if(r.u<1){$('fRemL').textContent='Còn lại trước ngưỡng';$('fRem').textContent=fmt(r.lim-r.exp)}
+ else{$('fRemL').textContent='Đã vượt ngưỡng';$('fRem').textContent=num(r.u,1)+' lần'}
+ $('fEq').textContent=num(r.eq,2)+' %';
+ $('fSafe').textContent=num(m.L,2)+'% / '+m.S+'% RH';
+ $('dry').innerHTML=(z==='ok'?'Khi cần sấy ':'Gợi ý sấy ')+`<b>${m.n}</b>: ${m.dry}.`;
+ $('bTxt').textContent=$('vHead').textContent;$('bNum').textContent=never?'0':num(r.u,2);
+ drawX(r,z);
+ try{localStorage.setItem('dryck',JSON.stringify(st))}catch(e){}
+}
+
+function drawX(r,z){
+ const R=66,c=75,wet=Math.max(0,Math.min(1,r.pen)),ir=R*(1-wet);
+ $('xs').innerHTML=`<defs><radialGradient id="g" cx="40%" cy="38%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="w" cx="50%" cy="50%" r="50%"><stop offset="${(ir/R).toFixed(3)}" stop-color="${r.m.c}" stop-opacity="0"/><stop offset="1" stop-color="var(--${z})" stop-opacity=".95"/></radialGradient></defs>
+ <circle cx="${c}" cy="${c+4}" r="${R}" fill="#000" opacity=".12"/>
+ <circle cx="${c}" cy="${c}" r="${R}" fill="${r.m.c}"/>
+ ${wet>0.005?`<circle cx="${c}" cy="${c}" r="${R}" fill="url(#w)"/>`:''}
+ <circle cx="${c}" cy="${c}" r="${R}" fill="url(#g)"/>
+ <circle cx="${c}" cy="${c}" r="${R-.5}" fill="none" stroke="#000" stroke-opacity=".18"/>`}
+
+$('mats').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){st.m=b.dataset.m;render()}});
+$('dia').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){st.d=+b.dataset.d;render()}});
+$('rh').addEventListener('input',e=>{st.rh=+e.target.value;render()});
+$('tc').addEventListener('input',e=>{st.tc=+e.target.value;render()});
+$('tv').addEventListener('input',e=>{st.tv=e.target.value===''?0:+e.target.value;render()});
+$('tu').addEventListener('change',e=>{st.tu=e.target.value;render()});
+$('ex').addEventListener('click',()=>{st={...EX};render()});
+$('rs').addEventListener('click',()=>{st={...DEF};render()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+render();
+}
+</script>
+</body>
+</html>
