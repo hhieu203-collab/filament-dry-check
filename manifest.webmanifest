@@ -1,8 +1,8 @@
 {
-  "name": "Kiểm tra sấy nhựa",
-  "short_name": "Sấy nhựa",
-  "description": "Ước tính cuộn nhựa in 3D đã cần sấy chưa.",
-  "lang": "vi",
+  "name": "Filament dry check",
+  "short_name": "Dry check",
+  "description": "Does your 3D printing filament need drying?",
+  "lang": "en",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",

@@ -1,6 +1,12 @@
 <p align="center"><img src="icons/icon-192.png" width="96" alt=""></p>
 
-# Kiểm tra sấy nhựa
+# Filament dry check · Kiểm tra sấy nhựa
+
+Does your 3D printing filament need drying? Enter the material, diameter, room humidity, temperature and time exposed, and get a verdict. **[Open the web app](https://hhieu203-collab.github.io/filament-dry-check/)** or get the Mac app from [Releases](https://github.com/hhieu203-collab/filament-dry-check/releases/latest).
+
+Languages: English (default), Tiếng Việt, 简体中文, 日本語, 한국어, Español, Français, Deutsch. Pick one at the top of the page; your choice is remembered. Corrections to the translations are welcome: they all live in `LANGS` in `index.html`.
+
+---
 
 Công cụ nhỏ cho người in 3D FDM: nhập loại nhựa, đường kính sợi, độ ẩm và nhiệt độ phòng, thời gian cuộn nhựa đã để ngoài, và xem ngay cuộn nhựa **còn dùng tốt**, **sắp tới ngưỡng** hay **nên sấy trước khi in**.
 
